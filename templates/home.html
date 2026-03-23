@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+.slot-card .card-body {
+  padding: 1.5rem;
+}
+
+.slot-time {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.slot-time i {
+  font-size: 1.3rem;
+  filter: drop-shadow(0 0 4px rgba(108, 92, 231, 0.3));
+}
+
+.slot-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.slot-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.slot-meta-item i {
+  color: var(--primary);
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.slot-meta-item strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.capacity-section {
+  margin-bottom: 1.2rem;
+}
+
+.capacity-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 0.4rem;
+}
+
+.slot-actions .btn-gradient,
+.slot-actions .badge-glow-success,
+.slot-actions .badge-glow-danger,
+.slot-actions .btn-load-book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.6rem;
+  text-decoration: none;
+}
+
+/* ===== LOAD INDICATOR ===== */
+.load-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+}
+
+.load-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Low load — green */
+.load-low {
+  background: rgba(0, 184, 148, 0.1);
+  color: #00b894;
+  border: 1px solid rgba(0, 184, 148, 0.2);
+}
+.load-low .load-dot {
+  background: #00b894;
+  box-shadow: 0 0 8px rgba(0, 184, 148, 0.5);
+  animation: pulse-green 2s infinite;
+}
+
+/* Medium load — yellow/amber */
+.load-medium {
+  background: rgba(253, 203, 110, 0.12);
+  color: #e17055;
+  border: 1px solid rgba(253, 203, 110, 0.25);
+}
+.load-medium .load-dot {
+  background: #fdcb6e;
+  box-shadow: 0 0 8px rgba(253, 203, 110, 0.5);
+  animation: pulse-yellow 2s infinite;
+}
+
+/* High load — red */
+.load-high {
+  background: rgba(231, 76, 60, 0.1);
+  color: #e74c3c;
+  border: 1px solid rgba(231, 76, 60, 0.2);
+}
+.load-high .load-dot {
+  background: #e74c3c;
+  box-shadow: 0 0 8px rgba(231, 76, 60, 0.5);
+  animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-green {
+  0%, 100% { box-shadow: 0 0 4px rgba(0, 184, 148, 0.4); }
+  50% { box-shadow: 0 0 12px rgba(0, 184, 148, 0.8); }
+}
+@keyframes pulse-yellow {
+  0%, 100% { box-shadow: 0 0 4px rgba(253, 203, 110, 0.4); }
+  50% { box-shadow: 0 0 12px rgba(253, 203, 110, 0.8); }
+}
+@keyframes pulse-red {
+  0%, 100% { box-shadow: 0 0 4px rgba(231, 76, 60, 0.4); }
+  50% { box-shadow: 0 0 12px rgba(231, 76, 60, 0.8); }
+}
+
+/* Queue-full book button */
+.btn-load-book {
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  padding: 0.6rem 1.5rem;
+  transition: all var(--transition-fast);
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn-load-book.load-btn-low {
+  background: linear-gradient(135deg, #00b894, #55efc4);
+  box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+}
+.btn-load-book.load-btn-medium {
+  background: linear-gradient(135deg, #e17055, #fdcb6e);
+  box-shadow: 0 4px 15px rgba(253, 203, 110, 0.3);
+}
+.btn-load-book.load-btn-high {
+  background: linear-gradient(135deg, #e74c3c, #fd79a8);
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+}
+.btn-load-book:hover {
+  transform: translateY(-2px) scale(1.02);
+  color: #fff;
+}
+
+.pending-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+  text-align: center;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.empty-state-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+}
+
+.empty-state-icon i {
+  font-size: 2rem;
+  color: var(--text-muted);
+}
+
+.empty-state h5 {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.empty-state p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h3 class="section-title">
+    <i class="bi bi-grid-3x3-gap-fill me-2" style="color: var(--primary);"></i>Available Laundry Slots
+  </h3>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert-glass mb-3 animate-in">
+        <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-4">
+    {% for slot in slots %}
+      <div class="col-lg-4 col-md-6 animate-in">
+        <div class="glass-card slot-card h-100">
+          <div class="card-body d-flex flex-column">
+
+            <!-- Time -->
+            <div class="slot-time">
+              <i class="bi bi-clock-fill"></i>
+              {{ slot.time_slot }}
+            </div>
+
+            <!-- Meta -->
+            <div class="slot-meta">
+              <div class="slot-meta-item">
+                <i class="bi bi-calendar-event-fill"></i>
+                <span><strong>Date:</strong> {{ slot.date }}</span>
+              </div>
+            </div>
+
+            <!-- Capacity bar -->
+            <div class="capacity-section">
+              <div class="capacity-label">
+                <span>Capacity</span>
+                <span>{{ slot.available_capacity }} / {{ slot.max_capacity }}</span>
+              </div>
+              <div class="capacity-bar">
+                <div class="capacity-bar-fill" style="width: {% widthratio slot.available_capacity slot.max_capacity 100 %}%;"></div>
+              </div>
+            </div>
+
+            <!-- Load Indicator -->
+            {% if slot.load_info %}
+              <div class="load-indicator load-{{ slot.load_info.load_status }}">
+                <span class="load-dot"></span>
+                {{ slot.load_info.label }} — {{ slot.load_info.pending }} in queue
+              </div>
+            {% endif %}
+
+            <!-- Action -->
+            <div class="slot-actions mt-auto">
+              {% if user_booking and user_booking.slot.id == slot.id %}
+                <span class="badge-glow-success">
+                  <i class="bi bi-check-circle-fill"></i> Booked by you
+                </span>
+
+              {% elif user_booking %}
+                {# User has booking on another slot — don't show button #}
+                <span class="badge-glow-secondary" style="display:flex;align-items:center;justify-content:center;gap:0.4rem;width:100%;padding:0.6rem;">
+                  <i class="bi bi-lock-fill"></i> Booking active on another slot
+                </span>
+
+              {% elif slot.available_capacity > 0 %}
+                <a href="{% url 'book_slot' slot.id %}" class="btn-gradient" id="book-slot-{{ slot.id }}">
+                  <i class="bi bi-check-circle"></i> Book Slot
+                </a>
+
+              {% else %}
+                {# SLOT IS FULL — but we still allow booking with load warning #}
+                <a href="{% url 'book_slot' slot.id %}"
+                   class="btn-load-book load-btn-{{ slot.load_info.load_status }}"
+                   id="book-slot-{{ slot.id }}">
+                  <i class="bi bi-hourglass-split"></i>
+                  Book ({{ slot.load_info.label }})
+                </a>
+                <div class="pending-count">
+                  <i class="bi bi-people-fill me-1"></i>{{ slot.load_info.pending }} orders ahead of you
+                </div>
+              {% endif %}
+            </div>
+
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <i class="bi bi-calendar-x"></i>
+          </div>
+          <h5>No Slots Available</h5>
+          <p>Check back later for new laundry time slots.</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

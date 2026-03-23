@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+.login-wrapper {
+  min-height: calc(100vh - 200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 2.5rem 2rem;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.login-icon-wrap {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 1.5rem;
+  background: var(--gradient-accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 25px rgba(108, 92, 231, 0.35);
+  animation: pulse-glow 2s ease-in-out infinite alternate;
+}
+
+.login-icon-wrap i {
+  font-size: 2rem;
+  color: #fff;
+}
+
+@keyframes pulse-glow {
+  from { box-shadow: 0 8px 25px rgba(108, 92, 231, 0.35); }
+  to   { box-shadow: 0 8px 40px rgba(108, 92, 231, 0.55); }
+}
+
+.login-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 0.3rem;
+  letter-spacing: -0.5px;
+}
+
+.login-subtitle {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 2rem;
+}
+
+.input-group-icon {
+  position: relative;
+}
+
+.input-group-icon i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.input-group-icon .form-control-glass {
+  padding-left: 2.8rem;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border-radius: var(--radius-sm);
+  margin-top: 0.5rem;
+}
+
+.login-btn i {
+  transition: transform 0.3s;
+}
+
+.login-btn:hover i {
+  transform: translateX(4px);
+}
+{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-card glass-card">
+
+    <!-- Icon -->
+    <div class="login-icon-wrap">
+      <i class="bi bi-droplet-fill"></i>
+    </div>
+
+    <h1 class="login-title">Welcome Back</h1>
+    <p class="login-subtitle">Sign in to manage your laundry bookings</p>
+
+    <!-- Alerts -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert-glass alert-glass-danger mb-3">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Login Form -->
+    <form method="post">
+      {% csrf_token %}
+
+      <div class="mb-3">
+        <label class="form-label-styled">College Email</label>
+        <div class="input-group-icon">
+          <i class="bi bi-envelope-fill"></i>
+          <input type="email" name="email" class="form-control-glass w-100"
+                 placeholder="yourid@vidyaacademy.ac.in" required id="email-input">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label-styled">Username</label>
+        <div class="input-group-icon">
+          <i class="bi bi-person-fill"></i>
+          <input type="text" name="display_name" class="form-control-glass w-100"
+                 placeholder="Your name" required id="username-input">
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label-styled">Password</label>
+        <div class="input-group-icon">
+          <i class="bi bi-lock-fill"></i>
+          <input type="password" name="password" class="form-control-glass w-100"
+                 placeholder="••••••••" required id="password-input">
+        </div>
+      </div>
+
+      <button class="btn-gradient login-btn" type="submit" id="login-button">
+        Sign In <i class="bi bi-arrow-right-short ms-1"></i>
+      </button>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

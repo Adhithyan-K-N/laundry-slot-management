@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+.bookings-wrapper {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+/* Glass table */
+.glass-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+}
+
+.glass-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.95rem;
+}
+
+.glass-table thead th {
+  background: var(--gradient-accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 1rem 1rem;
+  border: none;
+  white-space: nowrap;
+}
+
+.glass-table thead th:first-child { border-radius: var(--radius-md) 0 0 0; }
+.glass-table thead th:last-child  { border-radius: 0 var(--radius-md) 0 0; }
+
+.glass-table tbody tr {
+  transition: all var(--transition-fast);
+}
+
+.glass-table tbody tr:hover {
+  background: rgba(108, 92, 231, 0.06);
+}
+
+body.dark-mode .glass-table tbody tr:hover {
+  background: rgba(108, 92, 231, 0.12);
+}
+
+.glass-table tbody td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+  color: var(--text-primary);
+}
+
+.glass-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.glass-table tbody tr:last-child td:first-child { border-radius: 0 0 0 var(--radius-md); }
+.glass-table tbody tr:last-child td:last-child  { border-radius: 0 0 var(--radius-md) 0; }
+
+/* Status badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.status-pending {
+  background: linear-gradient(135deg, #fdcb6e, #ffeaa7);
+  color: #856404;
+  box-shadow: 0 0 10px rgba(253, 203, 110, 0.3);
+}
+
+.status-washing {
+  background: linear-gradient(135deg, #00b894, #55efc4);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(0, 184, 148, 0.3);
+  animation: pulse-wash 2s infinite;
+}
+
+@keyframes pulse-wash {
+  0%, 100% { box-shadow: 0 0 8px rgba(0, 184, 148, 0.3); }
+  50% { box-shadow: 0 0 18px rgba(0, 184, 148, 0.6); }
+}
+
+.status-completed {
+  background: linear-gradient(135deg, #636e72, #b2bec3);
+  color: #fff;
+}
+
+.status-cancelled {
+  background: linear-gradient(135deg, #636e72, #b2bec3);
+  color: #fff;
+  opacity: 0.7;
+}
+
+/* Delivery time styling */
+.delivery-time {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.delivery-time .time-value {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.delivery-time .time-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Queue info badge */
+.queue-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.queue-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.queue-badge i {
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+
+.batch-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: rgba(108, 92, 231, 0.08);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+  display: inline-block;
+}
+
+/* Responsive card view for mobile */
+@media (max-width: 640px) {
+  .glass-table thead { display: none; }
+
+  .glass-table tbody tr {
+    display: block;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    padding: 0.5rem;
+  }
+
+  .glass-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 1rem;
+    border-bottom: 1px solid rgba(108, 92, 231, 0.06);
+    font-size: 0.9rem;
+  }
+
+  .glass-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+  }
+
+  .glass-table tbody tr:last-child td { border-radius: 0; }
+  .glass-table tbody td:last-child { border-bottom: none; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.empty-state-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.2rem;
+}
+
+.empty-state-icon i {
+  font-size: 2rem;
+  color: var(--text-muted);
+}
+
+.empty-state h5 {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.empty-state p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="bookings-wrapper">
+
+    <h3 class="section-title">
+      <i class="bi bi-calendar-check-fill me-2" style="color: var(--primary);"></i>My Bookings
+    </h3>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert-glass mb-3 animate-in">
+          <i class="bi bi-info-circle-fill me-2"></i>{{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if bookings %}
+      <div class="glass-card glass-table-wrap animate-in">
+        <table class="glass-table">
+          <thead>
+            <tr>
+              <th><i class="bi bi-calendar-event me-1"></i> Date</th>
+              <th><i class="bi bi-clock me-1"></i> Slot</th>
+              <th><i class="bi bi-flag me-1"></i> Status</th>
+              <th><i class="bi bi-people me-1"></i> Queue</th>
+              <th><i class="bi bi-truck me-1"></i> Est. Delivery</th>
+              <th><i class="bi bi-gear me-1"></i> Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for booking in bookings %}
+              <tr class="animate-in">
+                <td data-label="Date">
+                  <strong>{{ booking.slot.date }}</strong>
+                </td>
+                <td data-label="Slot">
+                  {{ booking.slot.time_slot }}
+                </td>
+                <td data-label="Status">
+                  {% if booking.status == "PENDING" %}
+                    <span class="status-badge status-pending">
+                      <i class="bi bi-hourglass-split"></i> Pending
+                    </span>
+                  {% elif booking.status == "WASHING" %}
+                    <span class="status-badge status-washing">
+                      <i class="bi bi-arrow-repeat"></i> Washing
+                    </span>
+                  {% elif booking.status == "COMPLETED" %}
+                    <span class="status-badge status-completed">
+                      <i class="bi bi-check-circle-fill"></i> Completed
+                    </span>
+                  {% else %}
+                    <span class="status-badge status-cancelled">
+                      <i class="bi bi-dash-circle"></i> Cancelled
+                    </span>
+                  {% endif %}
+                </td>
+                <td data-label="Queue">
+                  {% if booking.queue_info %}
+                    <div class="queue-info">
+                      {% if booking.queue_info.users_ahead > 0 %}
+                        <span class="queue-badge">
+                          <i class="bi bi-people-fill"></i>
+                          {{ booking.queue_info.users_ahead }} ahead
+                        </span>
+                      {% else %}
+                        <span class="queue-badge">
+                          <i class="bi bi-star-fill" style="color: #fdcb6e;"></i>
+                          First in line
+                        </span>
+                      {% endif %}
+                      <span class="batch-label">
+                        Batch #{{ booking.queue_info.batch_number|add:"1" }}
+                      </span>
+                    </div>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td data-label="Est. Delivery">
+                  {% if booking.expected_delivery %}
+                    <div class="delivery-time">
+                      <span class="time-value">
+                        <i class="bi bi-clock-history me-1" style="color: var(--primary);"></i>
+                        {{ booking.expected_delivery|date:"h:i A" }}
+                      </span>
+                      <span class="time-date">
+                        {{ booking.expected_delivery|date:"D, d M Y" }}
+                      </span>
+                    </div>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+                <td data-label="Action">
+                  {% if booking.status == "PENDING" %}
+                    <a href="{% url 'cancel_booking' booking.id %}"
+                       class="btn-danger-outline" id="cancel-booking-{{ booking.id }}">
+                      <i class="bi bi-x-lg me-1"></i> Cancel
+                    </a>
+                  {% else %}
+                    <span class="text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">
+          <i class="bi bi-inbox"></i>
+        </div>
+        <h5>No Bookings Yet</h5>
+        <p>You haven't booked any laundry slots. Head to the <a href="/" style="color: var(--primary); font-weight: 600;">home page</a> to get started!</p>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

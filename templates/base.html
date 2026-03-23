@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LSM | Laundry Slot Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Hostel Laundry Slot Booking System — book and manage your laundry slots easily.">
+
+    <!-- Google Fonts — Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --primary: #6c5ce7;
+      --primary-dark: #5a4bd1;
+      --accent: #a29bfe;
+      --gradient-start: #6c5ce7;
+      --gradient-end: #a855f7;
+      --gradient-accent: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+
+      --bg-body: #f0f2f5;
+      --bg-body-rgb: 240, 242, 245;
+      --bg-card: rgba(255, 255, 255, 0.65);
+      --bg-card-solid: #ffffff;
+      --text-primary: #1a1a2e;
+      --text-secondary: #555770;
+      --text-muted: #8e8ea0;
+      --border-color: rgba(255, 255, 255, 0.35);
+
+      --shadow-sm: 0 2px 8px rgba(108, 92, 231, 0.08);
+      --shadow-md: 0 8px 32px rgba(108, 92, 231, 0.12);
+      --shadow-lg: 0 16px 48px rgba(108, 92, 231, 0.18);
+      --shadow-glow: 0 0 20px rgba(108, 92, 231, 0.25);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-full: 50px;
+
+      --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-med: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* ===== DARK MODE TOKENS ===== */
+    body.dark-mode {
+      --bg-body: #0f0f1a;
+      --bg-body-rgb: 15, 15, 26;
+      --bg-card: rgba(30, 30, 50, 0.7);
+      --bg-card-solid: #1e1e32;
+      --text-primary: #eaeaff;
+      --text-secondary: #b0b0cc;
+      --text-muted: #6e6e8a;
+      --border-color: rgba(168, 85, 247, 0.15);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 25px rgba(168, 85, 247, 0.2);
+    }
+
+    /* ===== GLOBAL RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-body);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background var(--transition-med), color var(--transition-med);
+    }
+
+    /* Animated background mesh */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(108, 92, 231, 0.07) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(162, 155, 254, 0.05) 0%, transparent 50%);
+      animation: meshFloat 20s ease-in-out infinite;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    body.dark-mode::before {
+      background:
+        radial-gradient(circle at 20% 50%, rgba(108, 92, 231, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(162, 155, 254, 0.06) 0%, transparent 50%);
+    }
+
+    @keyframes meshFloat {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(2%, -1%) rotate(1deg); }
+      66% { transform: translate(-1%, 2%) rotate(-1deg); }
+    }
+
+    /* ===== NAVBAR ===== */
+    .lsm-navbar {
+      background: linear-gradient(135deg, #312e81, #6c5ce7, #a855f7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.75rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 30px rgba(108, 92, 231, 0.25);
+    }
+
+    .lsm-navbar .navbar-brand {
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: -0.3px;
+      color: #fff !important;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lsm-navbar .navbar-brand i {
+      font-size: 1.5rem;
+      filter: drop-shadow(0 0 6px rgba(255,255,255,0.3));
+    }
+
+    .lsm-navbar .nav-link {
+      color: rgba(255, 255, 255, 0.85) !important;
+      font-weight: 500;
+      font-size: 0.92rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      transition: all var(--transition-fast);
+    }
+
+    .lsm-navbar .nav-link:hover {
+      color: #fff !important;
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .lsm-navbar .nav-link.text-danger {
+      color: #ff6b6b !important;
+    }
+
+    .lsm-navbar .nav-link.text-danger:hover {
+      background: rgba(255, 107, 107, 0.15);
+      color: #ff8787 !important;
+    }
+
+    .lsm-user-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.4rem 0.9rem;
+      border-radius: var(--radius-full);
+      color: #fff;
+      font-weight: 500;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .lsm-user-badge i { font-size: 1.1rem; }
+
+    /* Theme toggle */
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-size: 1.1rem;
+    }
+
+    .theme-toggle:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: rotate(20deg) scale(1.1);
+      box-shadow: 0 0 15px rgba(255,255,255,0.2);
+    }
+
+    /* ===== GLASSMORPHISM CARDS ===== */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      transition: all var(--transition-med);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(108, 92, 231, 0.25);
+    }
+
+    /* ===== BUTTONS ===== */
+    .btn-gradient {
+      background: var(--gradient-accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      padding: 0.6rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--transition-fast);
+      box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 6px 25px rgba(108, 92, 231, 0.45);
+      color: #fff;
+    }
+
+    .btn-gradient:active { transform: translateY(0) scale(0.98); }
+
+    .btn-gradient::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.5s, height 0.5s;
+    }
+
+    .btn-gradient:active::after { width: 300px; height: 300px; }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: #e74c3c;
+      border: 2px solid #e74c3c;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      padding: 0.4rem 1.2rem;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-danger-outline:hover {
+      background: #e74c3c;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+    }
+
+    /* ===== BADGES ===== */
+    .badge-glow-success {
+      background: linear-gradient(135deg, #00b894, #55efc4);
+      color: #fff;
+      font-weight: 600;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 0 12px rgba(0, 184, 148, 0.35);
+      font-size: 0.85rem;
+    }
+
+    .badge-glow-danger {
+      background: linear-gradient(135deg, #e74c3c, #fd79a8);
+      color: #fff;
+      font-weight: 600;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-full);
+      box-shadow: 0 0 12px rgba(231, 76, 60, 0.35);
+      font-size: 0.85rem;
+    }
+
+    .badge-glow-secondary {
+      background: linear-gradient(135deg, #636e72, #b2bec3);
+      color: #fff;
+      font-weight: 600;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .capacity-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(108, 92, 231, 0.1);
+      overflow: hidden;
+    }
+
+    body.dark-mode .capacity-bar { background: rgba(255,255,255,0.08); }
+
+    .capacity-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      background: var(--gradient-accent);
+      transition: width var(--transition-slow);
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-in {
+      animation: fadeInUp 0.5s ease-out forwards;
+      opacity: 0;
+    }
+
+    /* Stagger children */
+    .animate-in:nth-child(1) { animation-delay: 0.05s; }
+    .animate-in:nth-child(2) { animation-delay: 0.1s; }
+    .animate-in:nth-child(3) { animation-delay: 0.15s; }
+    .animate-in:nth-child(4) { animation-delay: 0.2s; }
+    .animate-in:nth-child(5) { animation-delay: 0.25s; }
+    .animate-in:nth-child(6) { animation-delay: 0.3s; }
+    .animate-in:nth-child(7) { animation-delay: 0.35s; }
+    .animate-in:nth-child(8) { animation-delay: 0.4s; }
+    .animate-in:nth-child(9) { animation-delay: 0.45s; }
+
+    /* ===== SECTION HEADINGS ===== */
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      position: relative;
+      display: inline-block;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 50px;
+      height: 4px;
+      background: var(--gradient-accent);
+      border-radius: 2px;
+    }
+
+    /* ===== ALERTS ===== */
+    .alert-glass {
+      background: rgba(108, 92, 231, 0.08);
+      border: 1px solid rgba(108, 92, 231, 0.2);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      backdrop-filter: blur(8px);
+      padding: 0.8rem 1.2rem;
+      font-weight: 500;
+    }
+
+    .alert-glass-danger {
+      background: rgba(231, 76, 60, 0.08);
+      border-color: rgba(231, 76, 60, 0.25);
+    }
+
+    /* ===== FORM CONTROLS ===== */
+    .form-control-glass {
+      background: rgba(var(--bg-body-rgb), 0.5);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      transition: all var(--transition-fast);
+    }
+
+    .form-control-glass:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.15);
+      background: var(--bg-card-solid);
+    }
+
+    body.dark-mode .form-control-glass {
+      background: rgba(30, 30, 50, 0.6);
+      color: #eaeaff;
+    }
+
+    body.dark-mode .form-control-glass:focus {
+      background: rgba(30, 30, 50, 0.9);
+    }
+
+    .form-label-styled {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    main { flex: 1; }
+
+    /* ===== FOOTER ===== */
+    .lsm-footer {
+      background: linear-gradient(135deg, #1a1a2e, #312e81);
+      color: rgba(255, 255, 255, 0.7);
+      padding: 1.5rem 0;
+      margin-top: auto;
+      border-top: 1px solid rgba(108, 92, 231, 0.2);
+    }
+
+    .lsm-footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-body); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 767px) {
+      .lsm-navbar .navbar-brand { font-size: 1.1rem; }
+      .lsm-user-badge { font-size: 0.8rem; padding: 0.3rem 0.6rem; }
+      .section-title { font-size: 1.4rem; }
+    }
+
+    /* Additional block styles */
+    {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg lsm-navbar">
+      <div class="container">
+        <a class="navbar-brand" href="/">
+          <i class="bi bi-droplet-fill"></i> Hostel Laundry
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navContent">
+          <ul class="navbar-nav ms-auto align-items-center gap-2">
+
+            {% if user.is_authenticated %}
+              <li class="nav-item">
+                <span class="lsm-user-badge">
+                  <i class="bi bi-person-circle"></i>
+                  {{ request.session.display_name|default:user.username }}
+                </span>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'my_bookings' %}">
+                  <i class="bi bi-calendar-check"></i> My Bookings
+                </a>
+              </li>
+
+              <li class="nav-item">
+                <a class="nav-link text-danger" href="{% url 'logout' %}">
+                  <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+              </li>
+            {% endif %}
+
+            <li class="nav-item">
+              <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+                <i class="bi bi-moon-stars-fill"></i>
+              </button>
+            </li>
+
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- PAGE CONTENT -->
+    <main class="py-4">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="lsm-footer text-center">
+      <div class="container">
+        <small>
+          <i class="bi bi-droplet-fill me-1"></i>
+          Hostel Laundry Booking System &copy; 2026
+          <br>
+          Built with <a href="https://www.djangoproject.com/" target="_blank">Django</a> &amp; <a href="https://getbootstrap.com/" target="_blank">Bootstrap</a>
+        </small>
+      </div>
+    </footer>
+
+    <!-- THEME TOGGLE SCRIPT -->
+    <script>
+      const toggleBtn = document.getElementById("themeToggle");
+      const body = document.body;
+      const icon = toggleBtn?.querySelector("i");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          body.classList.add("dark-mode");
+          if (icon) { icon.className = "bi bi-sun-fill"; }
+        } else {
+          body.classList.remove("dark-mode");
+          if (icon) { icon.className = "bi bi-moon-stars-fill"; }
+        }
+      }
+
+      // Load saved theme
+      applyTheme(localStorage.getItem("theme") || "light");
+
+      toggleBtn?.addEventListener("click", () => {
+        const newTheme = body.classList.contains("dark-mode") ? "light" : "dark";
+        localStorage.setItem("theme", newTheme);
+        applyTheme(newTheme);
+      });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
